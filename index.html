@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 FIFA WORLD QUIZ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #d4af37;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230d6efd" opacity="0.1"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23ffffff" stroke-width="1" opacity="0.1"/></svg>');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+        
+        .game-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        
+        .stadium-bg {
+            background: linear-gradient(to bottom, #1a6e1a, #0d4d0d);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+        
+        .country-selector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        
+        .country-selector h2 {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            text-align: center;
+        }
+        
+        .country-select {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .match-timer {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 10px 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            font-weight: bold;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .timer-display {
+            color: var(--warning-color);
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+        }
+        
+        .progress-container {
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+        
+        .progress {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(to right, var(--primary-color), var(--info-color));
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .question-text {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 15px;
+            font-weight: bold;
+            line-height: 1.4;
+            overflow-wrap: break-word;
+        }
+        
+        .answers-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .answers-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px 10px;
+            color: white;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            min-height: 50px;
+            text-align: center;
+            word-break: break-word;
+        }
+        
+        .answer-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .answer-btn.selected {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: var(--warning-color);
+        }
+        
+        .jersey-number {
+            position: absolute;
+            left: 8px;
+            font-weight: bold;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            flex-shrink: 0;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+            cursor: pointer;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .btn-primary:hover {
+            background: #004494;
+            transform: scale(1.05);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .halftime-container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .halftime-logo {
+            font-size: clamp(2rem, 8vw, 3rem);
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        .halftime-timer {
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            color: var(--warning-color);
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .extra-time-container, .penalty-container {
+            text-align: center;
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .extra-time-timer {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            color: var(--warning-color);
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .results-container {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+        }
+        
+        .stats-table th, .stats-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .trophy-container {
+            text-align: center;
+            margin-top: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .trophy {
+            font-size: clamp(3rem, 10vw, 5rem);
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .tournament-bracket {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .bracket-round {
+            margin-bottom: 20px;
+        }
+        
+        .bracket-round h3 {
+            color: var(--secondary-color);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .bracket-match {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            padding: 10px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .bracket-match.player {
+            background: rgba(212, 175, 55, 0.3);
+            font-weight: bold;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px;
+            animation: firework 1s ease-out;
+            z-index: 20;
+        }
+        
+        @keyframes firework {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+
+        .stage-indicator {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .extra-time-question, .penalty-question {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 15px;
+            font-weight: bold;
+            line-height: 1.4;
+            overflow-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="stadium-bg">
+            <div class="header">
+                <h1>2026 FIFA WORLD QUIZ</h1>
+                <p>Testez vos connaissances sur la Coupe du Monde de Football</p>
+            </div>
+            
+            <!-- Écran de sélection du pays -->
+            <div id="country-selection" class="country-selector">
+                <h2>Sélectionnez votre pays</h2>
+                <select id="country-select" class="form-select country-select">
+                    <option value="">Choisissez votre pays...</option>
+                </select>
+                <button id="start-game" class="btn btn-primary">Commencer le tournoi</button>
+            </div>
+            
+            <!-- Écran de jeu principal -->
+            <div id="game-screen" class="hidden">
+                <div class="stage-indicator" id="stage-indicator">Phase de poules - Match 1</div>
+                
+                <div class="match-timer">
+                    <div>Temps: <span id="timer-display" class="timer-display">45:00</span></div>
+                    <div>Score: <span id="current-score">0/0</span></div>
+                    <div>Phase: <span id="tournament-stage">Phase de poules</span></div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress">
+                        <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div id="question-container" class="question-container">
+                    <div id="question-text" class="question-text">
+                        Chargement de la question...
+                    </div>
+                    <div id="answers-container" class="answers-container">
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="next-question" class="btn btn-primary hidden">Question suivante</button>
+                    <button id="end-match" class="btn btn-primary hidden">Terminer le match</button>
+                </div>
+                
+                <!-- Écran de mi-temps -->
+                <div id="halftime-container" class="halftime-container hidden">
+                    <div class="halftime-logo">⚽</div>
+                    <h2>MI-TEMPS</h2>
+                    <p>Ce jeu a été créé par <strong>MANDO'TECH</strong></p>
+                    <div class="halftime-timer" id="halftime-timer">15</div>
+                </div>
+                
+                <!-- Écran de prolongation -->
+                <div id="extra-time-container" class="extra-time-container hidden">
+                    <h2>Prolongation</h2>
+                    <p>Le match est nul! Vous passez en prolongation.</p>
+                    <div class="extra-time-timer" id="extra-time-timer">05:00</div>
+                    <div id="extra-time-question" class="extra-time-question"></div>
+                    <div id="extra-time-answers" class="answers-container">
+                    </div>
+                </div>
+                
+                <!-- Écran de tirs au but -->
+                <div id="penalty-container" class="penalty-container hidden">
+                    <h2>Tirs au but</h2>
+                    <p>Le match est toujours nul! C'est l'heure des tirs au but.</p>
+                    <div class="extra-time-timer" id="penalty-timer">5</div>
+                    <div id="penalty-question" class="penalty-question">
+                    </div>
+                    <div id="penalty-answers" class="answers-container">
+                    </div>
+                </div>
+                
+                <div id="results-container" class="results-container hidden">
+                    <h2>Résultats du match</h2>
+                    <div id="match-result"></div>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Questions</th>
+                                <th>Réponses correctes</th>
+                                <th>Temps utilisé</th>
+                                <th>Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td id="total-questions">8</td>
+                                <td id="correct-answers">0</td>
+                                <td id="time-used">00:00</td>
+                                <td id="points-earned">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="action-buttons">
+                        <button id="next-match" class="btn btn-primary">Match suivant</button>
+                        <button id="view-bracket" class="btn btn-primary">Voir le tableau</button>
+                    </div>
+                </div>
+                
+                <!-- Tableau du tournoi -->
+                <div id="tournament-bracket" class="tournament-bracket hidden">
+                    <h2>Tableau du Tournoi</h2>
+                    <div id="bracket-display">
+                    </div>
+                    <div class="action-buttons">
+                        <button id="back-to-game" class="btn btn-primary">Retour au jeu</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Écran de victoire avec trophée -->
+            <div id="trophy-container" class="trophy-container hidden">
+                <div class="trophy">🏆</div>
+                <h2>CHAMPION DU MONDE 2026!</h2>
+                <p>Félicitations! Vous avez remporté la Coupe du Monde!</p>
+                <div class="action-buttons">
+                    <button id="play-again" class="btn btn-primary">Rejouer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données du jeu avec questions pour matchs normaux, prolongations et penalties
+        const gameData = {
+            countries: [
+                { code: "cd", name: "RD Congo", flag: "🇨🇩" },
+                { code: "sn", name: "Sénégal", flag: "🇸🇳" },
+                { code: "ma", name: "Maroc", flag: "🇲🇦" },
+                { code: "dz", name: "Algérie", flag: "🇩🇿" },
+                { code: "eg", name: "Égypte", flag: "🇪🇬" },
+                { code: "ci", name: "Côte d'Ivoire", flag: "🇨🇮" },
+                { code: "us", name: "États-Unis", flag: "🇺🇸" },
+                { code: "fr", name: "France", flag: "🇫🇷" },
+                { code: "br", name: "Brésil", flag: "🇧🇷" },
+                { code: "ar", name: "Argentine", flag: "🇦🇷" },
+                { code: "de", name: "Allemagne", flag: "🇩🇪" },
+                { code: "es", name: "Espagne", flag: "🇪🇸" },
+                { code: "it", name: "Italie", flag: "🇮🇹" },
+                { code: "pt", name: "Portugal", flag: "🇵🇹" },
+                { code: "gb", name: "Angleterre", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" }
+            ],
+            
+            // Questions pour matchs normaux
+            questions: [
+                { question: "Quel pays a remporté la première Coupe du Monde en 1930?", answers: ["Uruguay", "Brésil", "Argentine", "Italie"], correct: 0 },
+                { question: "En quelle année la Coupe du Monde a-t-elle été organisée pour la première fois en Afrique?", answers: ["2006", "2010", "2014", "2018"], correct: 1 },
+                { question: "Quel pays a remporté le plus de Coupes du Monde?", answers: ["Allemagne", "Brésil", "Italie", "Argentine"], correct: 1 },
+                { question: "Quel pays a organisé la Coupe du Monde 2018?", answers: ["Qatar", "Russie", "France", "Brésil"], correct: 1 },
+                { question: "Quel pays a remporté la Coupe du Monde 2022?", answers: ["France", "Argentine", "Brésil", "Croatie"], correct: 1 },
+                { question: "Quel pays a créé la surprise en atteignant les demi-finales en 2002?", answers: ["Corée du Sud", "Turquie", "Sénégal", "USA"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1970?", answers: ["Brésil", "Italie", "Allemagne", "Uruguay"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1978?", answers: ["Argentine", "Espagne", "Mexique", "Angleterre"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1982?", answers: ["Italie", "Allemagne", "France", "Brésil"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1994?", answers: ["USA", "France", "Italie", "Angleterre"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1962?", answers: ["Brésil", "Tchécoslovaquie", "Chili", "Yougoslavie"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1934?", answers: ["Italie", "Tchécoslovaquie", "Autriche", "Allemagne"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1954?", answers: ["Suisse", "Suède", "France", "Angleterre"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1954?", answers: ["Allemagne", "Hongrie", "Autriche", "Uruguay"], correct: 0 },
+                { question: "Quelle équipe a remporté la Coupe du Monde 1966?", answers: ["Angleterre", "Allemagne", "Portugal", "URSS"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1974?", answers: ["Allemagne", "Pays-Bas", "Pologne", "Brésil"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1978?", answers: ["Argentine", "Pays-Bas", "Brésil", "Italie"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1986?", answers: ["Argentine", "Allemagne", "France", "Brésil"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1990?", answers: ["Allemagne", "Argentine", "Italie", "Angleterre"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 1998?", answers: ["France", "Brésil", "Croatie", "Pays-Bas"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 2002?", answers: ["Brésil", "Allemagne", "Turquie", "Corée du Sud"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 2006?", answers: ["Italie", "France", "Allemagne", "Portugal"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 2010?", answers: ["Espagne", "Pays-Bas", "Allemagne", "Uruguay"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 2014?", answers: ["Allemagne", "Argentine", "Pays-Bas", "Brésil"], correct: 0 },
+                { question: "Quel pays a remporté la Coupe du Monde 2018?", answers: ["France", "Croatie", "Belgique", "Angleterre"], correct: 0 },
+                { question: "Quelle nation a participé à toutes les Coupes du Monde?", answers: ["Brésil", "Allemagne", "Italie", "Argentine"], correct: 0 },
+                { question: "Quel pays a organisé le plus de Coupes du Monde?", answers: ["USA", "France", "Italie", "Mexique"], correct: 0 },
+                { question: "Quelle équipe a remporté la Coupe du Monde en étant pays organisateur?", answers: ["Uruguay 1930", "Italie 1934", "Angleterre 1966", "Toutes ces réponses"], correct: 3 },
+                { question: "Quel pays a disputé le plus de finales sans jamais gagner?", answers: ["Pays-Bas", "Hongrie", "Suède", "Tchéquie"], correct: 0 },
+                { question: "Quel pays a organisé la première Coupe du Monde en Amérique du Sud?", answers: ["Uruguay", "Brésil", "Argentine", "Chili"], correct: 0 },
+                { question: "Quel joueur a marqué le plus de buts en phase finale de Coupe du Monde?", answers: ["Pelé", "Miroslav Klose", "Ronaldo", "Gerd Muller"], correct: 1 },
+                { question: "Quel joueur a reçu le plus de cartons rouges en Coupe du Monde?", answers: ["Zinedine Zidane", "Rigobert Song", "Wayne Rooney", "Luis Suarez"], correct: 1 },
+                { question: "Quel joueur a remporté le Ballon d'Or de la Coupe du Monde 2014?", answers: ["Lionel Messi", "Thomas Müller", "James Rodríguez", "Manuel Neuer"], correct: 0 },
+                { question: "Quel joueur a marqué un triplé en finale de la Coupe du Monde 1966?", answers: ["Geoff Hurst", "Gerd Müller", "Pelé", "Eusebio"], correct: 0 },
+                { question: "Quel joueur a été expulsé en finale de la Coupe du Monde 2006?", answers: ["Zinedine Zidane", "Marco Materazzi", "Thierry Henry", "Patrick Vieira"], correct: 0 },
+                { question: "Quel joueur a disputé le plus de matchs en Coupe du Monde?", answers: ["Lothar Matthäus", "Cristiano Ronaldo", "Lionel Messi", "Paolo Maldini"], correct: 0 },
+                { question: "Quel joueur a marqué 5 buts dans un seul match de Coupe du Monde?", answers: ["Oleg Salenko", "Gerd Müller", "Eusebio", "Just Fontaine"], correct: 0 },
+                { question: "Quel joueur a marqué le but le plus rapide de l'histoire de la Coupe du Monde?", answers: ["Hakan Şükür", "Bryan Robson", "Clint Dempsey", "Václav Mašek"], correct: 0 },
+                { question: "Quel joueur détient le record du plus jeune buteur en Coupe du Monde?", answers: ["Pelé", "Michael Owen", "Kylian Mbappé", "Manuel Rosas"], correct: 0 },
+                { question: "Quel joueur a marqué sur penalty en finale de la Coupe du Monde 1994?", answers: ["Roberto Baggio", "Franco Baresi", "Danielle Massaro", "Romário"], correct: 0 },
+                { question: "Quel joueur a été le plus jeune capitaine de l'histoire de la Coupe du Monde?", answers: ["Tony Meola", "Diego Maradona", "Landon Donovan", "Ruben Dias"], correct: 0 },
+                { question: "Quel joueur a marqué dans 4 Coupes du Monde différentes?", answers: ["Pelé", "Cristiano Ronaldo", "Lionel Messi", "Uwe Seeler"], correct: 3 },
+                { question: "Quel joueur a marqué le premier but de l'histoire de la Coupe du Monde?", answers: ["Lucien Laurent", "Pelé", "Gerd Müller", "Diego Maradona"], correct: 0 },
+                { question: "Quel joueur a marqué le 'But du Siècle' en 1986?", answers: ["Diego Maradona", "Pelé", "Zinedine Zidane", "Lionel Messi"], correct: 0 },
+                { question: "Quel joueur a été expulsé le plus rapidement en Coupe du Monde?", answers: ["Jose Batista", "Zinedine Zidane", "Wayne Rooney", "Luis Suarez"], correct: 0 },
+                { question: "Quel joueur a marqué le but de la 'Mano de Dios'?", answers: ["Diego Maradona", "Lionel Messi", "Thierry Henry", "Luis Suarez"], correct: 0 },
+                { question: "Quel joueur a remporté le Ballon d'Or en 1998?", answers: ["Ronaldo", "Zinedine Zidane", "Davor Suker", "Michael Owen"], correct: 1 },
+                { question: "Quel joueur a marqué le but décisif en finale de 1990?", answers: ["Andreas Brehme", "Lothar Matthäus", "Jurgen Klinsmann", "Rudi Voller"], correct: 0 },
+                { question: "Quel joueur a remporté le Soulier d'Or en 2014?", answers: ["James Rodríguez", "Thomas Müller", "Lionel Messi", "Neymar"], correct: 0 },
+                { question: "Quel joueur a marqué le but le plus tardif de l'histoire de la Coupe du Monde?", answers: ["Alessandro Del Piero", "Dennis Bergkamp", "David Platt", "Marco Tardelli"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1982?", answers: ["Paolo Rossi", "Karl-Heinz Rummenigge", "Zico", "Michel Platini"], correct: 0 },
+                { question: "Quel joueur a été élu meilleur joueur de la Coupe du Monde 2002?", answers: ["Oliver Kahn", "Ronaldo", "Michael Ballack", "Roberto Carlos"], correct: 1 },
+                { question: "Quel joueur a marqué le but de la victoire en finale de 2014?", answers: ["Mario Götze", "Thomas Müller", "Miroslav Klose", "Bastian Schweinsteiger"], correct: 0 },
+                { question: "Quel joueur a marqué le but de la victoire en finale de 1954?", answers: ["Helmut Rahn", "Ferenc Puskás", "Fritz Walter", "Nándor Hidegkuti"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1958?", answers: ["Just Fontaine", "Pelé", "Garrincha", "Vavá"], correct: 0 },
+                { question: "Quel joueur a marqué le but controversé en finale de 1966?", answers: ["Geoff Hurst", "Bobby Charlton", "Martin Peters", "Roger Hunt"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1978?", answers: ["Mario Kempes", "Rob Rensenbrink", "Paolo Rossi", "Karl-Heinz Rummenigge"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1986?", answers: ["Gary Lineker", "Diego Maradona", "Emilio Butragueño", "Careca"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1990?", answers: ["Salvatore Schillaci", "Lothar Matthäus", "Roger Milla", "Gary Lineker"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 1998?", answers: ["Davor Šuker", "Ronaldo", "Micheal Owen", "Lilian Thuram"], correct: 0 },
+                { question: "Combien de joueurs composent une équipe de football sur le terrain?", answers: ["10", "11", "12", "9"], correct: 1 },
+                { question: "Quelle est la durée normale d'un match de football?", answers: ["80 minutes", "90 minutes", "100 minutes", "120 minutes"], correct: 1 },
+                { question: "Combien de remplacements sont autorisés en Coupe du Monde?", answers: ["3", "4", "5", "6"], correct: 2 },
+                { question: "Combien de pays participent à la phase finale de la Coupe du Monde?", answers: ["24", "32", "36", "48"], correct: 1 },
+                { question: "Quel est le trophée remis au vainqueur de la Coupe du Monde?", answers: ["Coupe Jules Rimet", "Coupe du Monde FIFA", "Trophée de la Victoire", "Coupe d'Or"], correct: 1 },
+                { question: "Quel est le plus grand écart de buts dans un match de Coupe du Monde?", answers: ["9-0", "10-1", "12-0", "13-0"], correct: 0 },
+                { question: "Combien de cartons jaunes ont été distribués lors de la Coupe du Monde 2006?", answers: ["245", "345", "445", "545"], correct: 1 },
+                { question: "Quel est le plus grand nombre de buts marqués par un joueur en une édition de Coupe du Monde?", answers: ["13", "14", "15", "16"], correct: 0 },
+                { question: "Quel joueur détient le record du plus grand nombre de buts en Coupe du Monde?", answers: ["Miroslav Klose", "Ronaldo", "Gerd Müller", "Just Fontaine"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués dans un match de Coupe du Monde?", answers: ["12", "13", "14", "15"], correct: 0 },
+                { question: "Quel est le plus grand nombre de cartons rouges donnés dans un match de Coupe du Monde?", answers: ["4", "5", "6", "7"], correct: 0 },
+                { question: "Quel est le plus grand nombre de penalties marqués dans un match de Coupe du Monde?", answers: ["3", "4", "5", "6"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués par une équipe en une édition de Coupe du Monde?", answers: ["27", "28", "29", "30"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués par un joueur en un match de Coupe du Monde?", answers: ["5", "6", "7", "8"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en une finale de Coupe du Monde?", answers: ["7", "8", "9", "10"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en une demi-finale de Coupe du Monde?", answers: ["7", "8", "9", "10"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en un quart de finale de Coupe du Monde?", answers: ["7", "8", "9", "10"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en un huitième de finale de Coupe du Monde?", answers: ["7", "8", "9", "10"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en un match de phase de groupes de Coupe du Monde?", answers: ["12", "13", "14", "15"], correct: 0 },
+                { question: "Quel est le plus grand nombre de buts marqués en une édition de Coupe du Monde?", answers: ["171", "172", "173", "174"], correct: 0 },
+                { question: "Quel est le seul arbitre à avoir officié dans deux finales de Coupe du Monde?", answers: ["Pierluigi Collina", "Howard Webb", "Sandro Ricci", "Joël Quiniou"], correct: 0 },
+                { question: "Quel pays a marqué le plus de buts dans une édition de Coupe du Monde?", answers: ["Brésil", "Hongrie", "Allemagne", "France"], correct: 1 },
+                { question: "Quelle équipe a remporté la Coupe du Monde sans perdre un seul match?", answers: ["Brésil 2002", "Italie 2006", "Espagne 2010", "Toutes ces réponses"], correct: 3 },
+                { question: "Quel joueur a inscrit un but contre son camp le plus rapide?", answers: ["Andrés Escobar", "Miroslav Đukić", "Carlos Gamarra", "Noel Valladares"], correct: 0 },
+                { question: "Quel joueur a marqué le 1000e but de l'histoire de la Coupe du Monde?", answers: ["Rob Rensenbrink", "Teofilo Cubillas", "Gerry Armstrong", "Landon Donovan"], correct: 0 },
+                { question: "Quelle équipe a remporté la Coupe du Monde avec le moins de buts marqués?", answers: ["Italie 1982", "Espagne 2010", "Allemagne 2014", "Brésil 1994"], correct: 1 },
+                { question: "Quel gardien a arrêté le plus de penalties en Coupe du Monde?", answers: ["Jan Oblak", "Manuel Neuer", "Gianluigi Buffon", "Sergio Goycochea"], correct: 3 },
+                { question: "Quel gardien a gardé sa cage inviolée le plus longtemps en Coupe du Monde?", answers: ["Walter Zenga", "Gianluigi Buffon", "Iker Casillas", "Sepp Maier"], correct: 0 },
+                { question: "Quel joueur a marqué le but le plus rapide de la Coupe du Monde 2014?", answers: ["Clint Dempsey", "Thomas Müller", "Robin van Persie", "James Rodríguez"], correct: 0 },
+                { question: "Quelle équipe a marqué le plus de buts en une édition de Coupe du Monde?", answers: ["Hongrie 1954", "Brésil 1970", "France 1998", "Allemagne 2014"], correct: 0 },
+                { question: "Quel pays a participé à sa première Coupe du Monde en 2018?", answers: ["Islande", "Panama", "Les deux", "Aucun"], correct: 2 },
+                { question: "Quel stade a la plus grande capacité en Coupe du Monde 2022?", answers: ["Stade Lusail", "Stade de France", "Maracanã", "Stade Wembley"], correct: 0 },
+                { question: "Dans quel stade s'est jouée la finale de 1970?", answers: ["Estadio Azteca", "Maracanã", "Stade Olympique", "Rose Bowl"], correct: 0 },
+                { question: "Quelle ville a accueilli le plus de finales de Coupe du Monde?", answers: ["Rio de Janeiro", "Mexico", "Paris", "Rome"], correct: 0 },
+                { question: "Quel stade a accueilli la finale de 2006?", answers: ["Stade Olympique de Berlin", "Allianz Arena", "Signal Iduna Park", "Veltins-Arena"], correct: 0 },
+                { question: "Combien de stades ont été utilisés pour la Coupe du Monde 2014?", answers: ["8", "10", "12", "14"], correct: 2 },
+                { question: "Quelle équipe a remporté la Coupe du Monde 1930?", answers: ["Uruguay", "Argentine", "Brésil", "Italie"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 2002?", answers: ["Ronaldo", "Miroslav Klose", "Rivaldo", "Michael Ballack"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 2006?", answers: ["Miroslav Klose", "Hernán Crespo", "Ronaldo", "Thierry Henry"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 2010?", answers: ["Thomas Müller", "David Villa", "Wesley Sneijder", "Diego Forlán"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 2018?", answers: ["Harry Kane", "Antoine Griezmann", "Romelu Lukaku", "Kylian Mbappé"], correct: 0 },
+                { question: "Quel joueur a été le meilleur buteur de la Coupe du Monde 2022?", answers: ["Kylian Mbappé", "Lionel Messi", "Olivier Giroud", "Julian Alvarez"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1930?", answers: ["Uruguay", "Argentine", "Brésil", "Paraguay"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1934?", answers: ["Italie", "France", "Suède", "Suisse"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1938?", answers: ["France", "Italie", "Brésil", "Uruguay"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1950?", answers: ["Brésil", "Uruguay", "Suède", "Suisse"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1958?", answers: ["Suède", "Brésil", "France", "Chili"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1962?", answers: ["Chili", "Brésil", "Argentine", "Uruguay"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1966?", answers: ["Angleterre", "Allemagne", "Italie", "Espagne"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1970?", answers: ["Mexique", "Argentine", "Allemagne", "Espagne"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1974?", answers: ["Allemagne", "Pays-Bas", "Argentine", "Brésil"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1978?", answers: ["Argentine", "Pays-Bas", "Italie", "France"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1982?", answers: ["Espagne", "Italie", "France", "Allemagne"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1986?", answers: ["Mexique", "Colombie", "Argentine", "USA"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1990?", answers: ["Italie", "Allemagne", "France", "Angleterre"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1994?", answers: ["USA", "Brésil", "Mexique", "Argentine"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 1998?", answers: ["France", "Brésil", "Italie", "Allemagne"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2002?", answers: ["Japon et Corée du Sud", "Allemagne", "France", "USA"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2006?", answers: ["Allemagne", "Afrique du Sud", "Brésil", "Angleterre"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2010?", answers: ["Afrique du Sud", "Brésil", "Allemagne", "Italie"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2014?", answers: ["Brésil", "Russie", "Qatar", "USA"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2018?", answers: ["Russie", "Qatar", "USA", "Angleterre"], correct: 0 },
+                { question: "Quel pays a organisé la Coupe du Monde 2022?", answers: ["Qatar", "USA", "Canada", "Mexique"], correct: 0 },
+                { question: "Quel pays organisera la Coupe du Monde 2026?", answers: ["USA, Canada, Mexique", "Maroc", "Angleterre", "Australie"], correct: 0 },
+                { question: "Combien de pays participeront à la Coupe du Monde 2026?", answers: ["48", "32", "40", "36"], correct: 0 },
+                { question: "Quelle est la particularité de la Coupe du Monde 2026?", answers: ["Première à 48 équipes", "Première en Afrique", "Première en Asie", "Première en Océanie"], correct: 0 },
+                { question: "Quel joueur a marqué le but décisif en finale de 1998?", answers: ["Zinedine Zidane", "Emmanuel Petit", "Didier Deschamps", "Lilian Thuram"], correct: 1 },
+                { question: "Quel joueur a marqué le but décisif en finale de 2002?", answers: ["Ronaldo", "Rivaldo", "Ronaldinho", "Cafu"], correct: 0 },
+                { question: "Quel joueur a marqué le but décisif en finale de 2006?", answers: ["Marco Materazzi", "Francesco Totti", "Andrea Pirlo", "Fabio Grosso"], correct: 3 },
+                { question: "Quel joueur a marqué le but décisif en finale de 2010?", answers: ["Andrés Iniesta", "David Villa", "Xavi", "Carles Puyol"], correct: 0 },
+                { question: "Quel joueur a marqué le but décisif en finale de 2014?", answers: ["Mario Götze", "Thomas Müller", "Miroslav Klose", "Bastian Schweinsteiger"], correct: 0 }
+            ],
+
+            // Questions spécifiques pour les prolongations
+            extraTimeQuestions: [
+                { question: "Quelle est la durée totale d'une prolongation en match de Coupe du Monde?", answers: ["15 minutes", "30 minutes", "45 minutes", "60 minutes"], correct: 1 },
+                { question: "Combien de mi-temps composent une prolongation?", answers: ["1", "2", "3", "4"], correct: 1 },
+                { question: "Quel est le nombre maximum de remplacements autorisés en prolongation?", answers: ["1", "2", "3", "4"], correct: 0 },
+                { question: "Quelle équipe a marqué le but en or en finale de la Coupe du Monde 1998?", answers: ["France", "Brésil", "Aucune", "But en or supprimé"], correct: 2 },
+                { question: "En quelle année la règle du but en or a-t-elle été supprimée?", answers: ["2002", "2004", "2006", "2010"], correct: 1 },
+                { question: "Quel joueur a marqué le premier but en or de l'histoire de la Coupe du Monde?", answers: ["Oliver Bierhoff", "Laurent Blanc", "David Trezeguet", "Ilhan Mansiz"], correct: 1 },
+                { question: "Combien de buts ont été marqués en prolongation lors de la finale 2014?", answers: ["0", "1", "2", "3"], correct: 1 },
+                { question: "Quelle finale a connu le plus de buts marqués en prolongation?", answers: ["1954", "1966", "1978", "2014"], correct: 3 },
+                { question: "Quel gardien a réalisé le plus d'arrêts en prolongation lors d'une finale?", answers: ["Manuel Neuer", "Gianluigi Buffon", "Iker Casillas", "Sergio Goycochea"], correct: 0 },
+                { question: "Quelle équipe a disputé le plus de prolongations en une édition de Coupe du Monde?", answers: ["Italie 1990", "Allemagne 2014", "Argentine 2014", "Angleterre 2018"], correct: 2 }
+            ],
+
+            // Questions spécifiques pour les penalties
+            penaltyQuestions: [
+                { question: "Combien de tirs au but sont prévus par équipe en cas d'égalité?", answers: ["3", "5", "7", "10"], correct: 1 },
+                { question: "Quel joueur a raté le penalty le plus célèbre de l'histoire de la Coupe du Monde?", answers: ["Roberto Baggio", "David Beckham", "Zinedine Zidane", "Lionel Messi"], correct: 0 },
+                { question: "Quel gardien a arrêté le plus de penalties en séance de tirs au but?", answers: ["Sergio Goycochea", "Danijel Subasic", "Ricardo", "Harold Schumacher"], correct: 0 },
+                { question: "Quelle équipe a remporté le plus de séances de tirs au but en Coupe du Monde?", answers: ["Allemagne", "Argentine", "Italie", "Brésil"], correct: 0 },
+                { question: "En quelle année a eu lieu la première séance de tirs au but en Coupe du Monde?", answers: ["1978", "1982", "1986", "1990"], correct: 1 },
+                { question: "Quel joueur a marqué le penalty décisif en finale 2006?", answers: ["Fabio Grosso", "Andrea Pirlo", "Marco Materazzi", "Francesco Totti"], correct: 0 },
+                { question: "Combien de penalties ont été tirés lors de la séance la plus longue de l'histoire?", answers: ["18", "24", "32", "36"], correct: 1 },
+                { question: "Quel pays a perdu le plus de séances de tirs au but?", answers: ["Italie", "Angleterre", "Pays-Bas", "Espagne"], correct: 2 },
+                { question: "Quel gardien a arrêté deux penalties dans la même séance en finale?", answers: ["Gianluigi Buffon", "Iker Casillas", "Manuel Neuer", "Aucun"], correct: 3 },
+                { question: "Quelle est la règle concernant l'ordre des tireurs?", answers: ["Décidé par l'entraîneur", "Tiré par les joueurs dans l'ordre", "Aléatoire", "Par numéro de maillot"], correct: 1 }
+            ]
+        };
+
+        // Variables du jeu
+        let selectedCountry = null;
+        let currentLevel = 1; // 1-3: poules, 4: seizièmes, 5: huitièmes, 6: quarts, 7: demies, 8: finale
+        let currentMatch = 1;
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let timer;
+        let timeLeft = 45;
+        let halftimeTimer;
+        let halftimeTimeLeft = 15;
+        let gameState = 'country-selection';
+        let currentHalf = 'first';
+        let usedQuestions = new Set();
+        let usedExtraTimeQuestions = new Set();
+        let usedPenaltyQuestions = new Set();
+        let tournamentData = {
+            groups: [],
+            bracket: {
+                seizièmes: [],
+                huitiemes: [],
+                quarts: [],
+                demies: [],
+                finale: []
+            },
+            playerTeam: null,
+            playerStats: {
+                wins: 0,
+                draws: 0,
+                losses: 0,
+                points: 0,
+                goalsFor: 0,
+                goalsAgainst: 0
+            },
+            currentStage: 'group'
+        };
+
+        // Initialisation du jeu
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+        });
+
+        function initializeGame() {
+            // Remplir la liste des pays
+            const countrySelect = document.getElementById('country-select');
+            gameData.countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.code;
+                option.textContent = `${country.flag} ${country.name}`;
+                countrySelect.appendChild(option);
+            });
+
+            // Événements des boutons
+            document.getElementById('start-game').addEventListener('click', startGame);
+            document.getElementById('next-question').addEventListener('click', nextQuestion);
+            document.getElementById('end-match').addEventListener('click', endMatch);
+            document.getElementById('next-match').addEventListener('click', nextMatch);
+            document.getElementById('view-bracket').addEventListener('click', showBracket);
+            document.getElementById('back-to-game').addEventListener('click', hideBracket);
+            document.getElementById('play-again').addEventListener('click', resetGame);
+        }
+
+        function startGame() {
+            const countrySelect = document.getElementById('country-select');
+            if (!countrySelect.value) {
+                alert("Veuillez sélectionner un pays");
+                return;
+            }
+            
+            selectedCountry = gameData.countries.find(c => c.code === countrySelect.value);
+            tournamentData.playerTeam = {
+                ...selectedCountry,
+                points: 0,
+                wins: 0,
+                draws: 0,
+                losses: 0,
+                goalsFor: 0,
+                goalsAgainst: 0,
+                isPlayer: true
+            };
+            
+            initializeTournament();
+            
+            document.getElementById('country-selection').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            gameState = 'playing';
+            startMatch();
+        }
+
+        function initializeTournament() {
+            // Créer 4 groupes
+            tournamentData.groups = [];
+            const allTeams = [...gameData.countries].filter(c => c.code !== selectedCountry.code);
+            shuffleArray(allTeams);
+            
+            for (let i = 0; i < 4; i++) {
+                const group = {
+                    name: `Groupe ${String.fromCharCode(65 + i)}`,
+                    teams: []
+                };
+                
+                // Ajouter l'équipe du joueur au premier groupe
+                if (i === 0) {
+                    group.teams.push(tournamentData.playerTeam);
+                }
+                
+                // Ajouter 3 autres équipes
+                for (let j = 0; j < 3; j++) {
+                    const team = allTeams.pop();
+                    group.teams.push({
+                        ...team,
+                        points: Math.floor(Math.random() * 7),
+                        wins: Math.floor(Math.random() * 3),
+                        draws: Math.floor(Math.random() * 2),
+                        losses: Math.floor(Math.random() * 3),
+                        goalsFor: Math.floor(Math.random() * 10),
+                        goalsAgainst: Math.floor(Math.random() * 10),
+                        isPlayer: false
+                    });
+                }
+                
+                tournamentData.groups.push(group);
+            }
+            
+            // Initialiser le tableau
+            initializeBracket();
+        }
+
+        function initializeBracket() {
+            // Simuler les seizièmes de finale
+            tournamentData.bracket.seizièmes = [
+                { team1: "Brésil", team2: "Mexique", score1: 2, score2: 0 },
+                { team1: "Argentine", team2: "Australie", score1: 2, score2: 1 },
+                { team1: "France", team2: "Pologne", score1: 3, score2: 1 },
+                { team1: "Angleterre", team2: "Sénégal", score1: 3, score2: 0 },
+                { team1: "Espagne", team2: "Maroc", score1: 0, score2: 0, pen1: 0, pen2: 3 },
+                { team1: "Portugal", team2: "Suisse", score1: 6, score2: 1 },
+                { team1: "Pays-Bas", team2: "USA", score1: 3, score2: 1 },
+                { team1: selectedCountry.name, team2: "Croatie", score1: 1, score2: 1, pen1: 4, pen2: 2 }
+            ];
+            
+            // Simuler les huitièmes de finale
+            tournamentData.bracket.huitiemes = [
+                { team1: "Croatie", team2: "Brésil", score1: 1, score2: 1, pen1: 4, pen2: 2 },
+                { team1: "Pays-Bas", team2: "Argentine", score1: 2, score2: 2, pen1: 3, pen2: 4 },
+                { team1: "Maroc", team2: "Portugal", score1: 1, score2: 0 },
+                { team1: "Angleterre", team2: "France", score1: 1, score2: 2 }
+            ];
+            
+            // Simuler les quarts de finale
+            tournamentData.bracket.quarts = [
+                { team1: "Argentine", team2: "Croatie", score1: 3, score2: 0 },
+                { team1: "France", team2: "Maroc", score1: 2, score2: 0 }
+            ];
+            
+            // Simuler les demi-finales
+            tournamentData.bracket.demies = [
+                { team1: "Argentine", team2: "France", score1: 3, score2: 3, pen1: 4, pen2: 2 }
+            ];
+            
+            // Finale
+            tournamentData.bracket.finale = [
+                { team1: "Argentine", team2: "France", score1: 3, score2: 3, pen1: 4, pen2: 2 }
+            ];
+        }
+
+        function startMatch() {
+            currentQuestion = 0;
+            correctAnswers = 0;
+            timeLeft = 45;
+            currentHalf = 'first';
+            
+            // Masquer tous les écrans spéciaux
+            document.getElementById('halftime-container').classList.add('hidden');
+            document.getElementById('extra-time-container').classList.add('hidden');
+            document.getElementById('penalty-container').classList.add('hidden');
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('tournament-bracket').classList.add('hidden');
+            
+            // Afficher l'écran de jeu normal
+            document.getElementById('question-container').classList.remove('hidden');
+            
+            updateMatchDisplay();
+            loadQuestion();
+            startTimer();
+            
+            document.getElementById('next-question').classList.add('hidden');
+            document.getElementById('end-match').classList.add('hidden');
+        }
+
+        function updateMatchDisplay() {
+            let matchText = '';
+            let stageText = '';
+            
+            if (currentLevel <= 3) {
+                matchText = `Phase de poules - Match ${currentMatch}`;
+                stageText = "Phase de poules";
+            } else {
+                const roundNames = [
+                    "", "", "", "",
+                    "Seizièmes de finale", "Huitièmes de finale", "Quarts de finale", "Demi-finales", "Finale"
+                ];
+                matchText = roundNames[currentLevel];
+                stageText = roundNames[currentLevel];
+            }
+            
+            document.getElementById('stage-indicator').textContent = matchText;
+            document.getElementById('tournament-stage').textContent = stageText;
+            document.getElementById('current-score').textContent = `${correctAnswers}/4 (${currentHalf === 'first' ? '1ère' : '2ème'} mi-temps)`;
+            document.getElementById('progress-bar').style.width = '0%';
+        }
+
+        function loadQuestion() {
+            // Sélectionner une question aléatoire non utilisée
+            let availableQuestions = gameData.questions.filter(q => !usedQuestions.has(q));
+            
+            if (availableQuestions.length === 0) {
+                usedQuestions.clear();
+                availableQuestions = [...gameData.questions];
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const question = availableQuestions[randomIndex];
+            usedQuestions.add(question);
+            
+            document.getElementById('question-text').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+            
+            const shuffledAnswers = [...question.answers];
+            shuffleArray(shuffledAnswers);
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.innerHTML = `<span class="jersey-number">${index + 1}</span> ${answer}`;
+                button.addEventListener('click', () => selectAnswer(button, answer === question.answers[question.correct]));
+                answersContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button, isCorrect) {
+            const buttons = document.querySelectorAll('#answers-container .answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('selected');
+            });
+            
+            button.classList.add('selected');
+            
+            if (isCorrect) {
+                correctAnswers++;
+            }
+            
+            document.getElementById('current-score').textContent = `${correctAnswers}/4 (${currentHalf === 'first' ? '1ère' : '2ème'} mi-temps)`;
+            
+            const progress = ((currentQuestion + 1) / 4) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            
+            document.getElementById('next-question').classList.remove('hidden');
+        }
+
+        function startHalftime() {
+            clearInterval(timer);
+            
+            document.getElementById('halftime-container').classList.remove('hidden');
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('next-question').classList.add('hidden');
+            
+            halftimeTimeLeft = 15;
+            document.getElementById('halftime-timer').textContent = halftimeTimeLeft;
+            
+            halftimeTimer = setInterval(() => {
+                halftimeTimeLeft--;
+                document.getElementById('halftime-timer').textContent = halftimeTimeLeft;
+                
+                if (halftimeTimeLeft <= 0) {
+                    clearInterval(halftimeTimer);
+                    endHalftime();
+                }
+            }, 1000);
+        }
+
+        function endHalftime() {
+            document.getElementById('halftime-container').classList.add('hidden');
+            document.getElementById('question-container').classList.remove('hidden');
+            
+            currentHalf = 'second';
+            currentQuestion = 0;
+            timeLeft = 45;
+            
+            loadQuestion();
+            startTimer();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion >= 4) {
+                if (currentHalf === 'first') {
+                    startHalftime();
+                    return;
+                } else {
+                    endMatch();
+                    return;
+                }
+            }
+            
+            loadQuestion();
+            document.getElementById('next-question').classList.add('hidden');
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer-display').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (currentHalf === 'first') {
+                        startHalftime();
+                    } else {
+                        endMatch();
+                    }
+                }
+            }, 1000);
+        }
+
+        function endMatch() {
+            clearInterval(timer);
+            
+            const totalQuestions = 8;
+            let result = '';
+            
+            if (correctAnswers > totalQuestions / 2) {
+                result = "Victoire";
+                tournamentData.playerStats.wins++;
+                tournamentData.playerStats.points += 3;
+            } else if (correctAnswers === totalQuestions / 2) {
+                result = "Match nul";
+                tournamentData.playerStats.draws++;
+                tournamentData.playerStats.points += 1;
+                
+                // Si c'est un tour à élimination directe (niveau 4+), passer en prolongation
+                if (currentLevel >= 4) {
+                    startExtraTime();
+                    return;
+                }
+            } else {
+                result = "Défaite";
+                tournamentData.playerStats.losses++;
+            }
+            
+            tournamentData.playerStats.goalsFor += correctAnswers;
+            tournamentData.playerStats.goalsAgainst += (totalQuestions - correctAnswers);
+            
+            showMatchResults(result, totalQuestions);
+        }
+
+        function startExtraTime() {
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('extra-time-container').classList.remove('hidden');
+            
+            // Réinitialiser pour la prolongation
+            currentQuestion = 0;
+            correctAnswers = 0;
+            timeLeft = 30;
+            
+            document.getElementById('extra-time-timer').textContent = "00:30";
+            
+            // Charger la première question de prolongation
+            loadExtraTimeQuestion();
+            startExtraTimeTimer();
+        }
+
+        function loadExtraTimeQuestion() {
+            let availableQuestions = gameData.extraTimeQuestions.filter(q => !usedExtraTimeQuestions.has(q));
+            
+            if (availableQuestions.length === 0) {
+                usedExtraTimeQuestions.clear();
+                availableQuestions = [...gameData.extraTimeQuestions];
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const question = availableQuestions[randomIndex];
+            usedExtraTimeQuestions.add(question);
+            
+            document.getElementById('extra-time-question').textContent = question.question;
+            document.getElementById('extra-time-answers').innerHTML = '';
+            
+            const shuffledAnswers = [...question.answers];
+            shuffleArray(shuffledAnswers);
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.innerHTML = `<span class="jersey-number">${index + 1}</span> ${answer}`;
+                button.addEventListener('click', () => selectExtraTimeAnswer(button, answer === question.answers[question.correct]));
+                document.getElementById('extra-time-answers').appendChild(button);
+            });
+        }
+
+        function selectExtraTimeAnswer(button, isCorrect) {
+            const buttons = document.querySelectorAll('#extra-time-answers .answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('selected');
+            });
+            
+            button.classList.add('selected');
+            
+            if (isCorrect) {
+                correctAnswers++;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < 4) {
+                setTimeout(() => {
+                    loadExtraTimeQuestion();
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    endExtraTime();
+                }, 1000);
+            }
+        }
+
+        function startExtraTimeTimer() {
+            clearInterval(timer);
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('extra-time-timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    endExtraTime();
+                }
+            }, 1000);
+        }
+
+        function endExtraTime() {
+            clearInterval(timer);
+            
+            if (correctAnswers > 2) {
+                // Victoire en prolongation
+                showMatchResults("Victoire (après prolongation)", 8);
+            } else if (correctAnswers === 2) {
+                // Match nul en prolongation - penalties
+                startPenaltyShootout();
+            } else {
+                // Défaite en prolongation
+                showMatchResults("Défaite (après prolongation)", 8);
+            }
+        }
+
+        function startPenaltyShootout() {
+            document.getElementById('extra-time-container').classList.add('hidden');
+            document.getElementById('penalty-container').classList.remove('hidden');
+            
+            // Réinitialiser pour les penalties
+            currentQuestion = 0;
+            correctAnswers = 0;
+            timeLeft = 5;
+            
+            document.getElementById('penalty-timer').textContent = "5";
+            
+            loadPenaltyQuestion();
+            startPenaltyTimer();
+        }
+
+        function loadPenaltyQuestion() {
+            let availableQuestions = gameData.penaltyQuestions.filter(q => !usedPenaltyQuestions.has(q));
+            
+            if (availableQuestions.length === 0) {
+                usedPenaltyQuestions.clear();
+                availableQuestions = [...gameData.penaltyQuestions];
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const question = availableQuestions[randomIndex];
+            usedPenaltyQuestions.add(question);
+            
+            document.getElementById('penalty-question').textContent = question.question;
+            document.getElementById('penalty-answers').innerHTML = '';
+            
+            const shuffledAnswers = [...question.answers];
+            shuffleArray(shuffledAnswers);
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.innerHTML = `<span class="jersey-number">${index + 1}</span> ${answer}`;
+                button.addEventListener('click', () => selectPenaltyAnswer(button, answer === question.answers[question.correct]));
+                document.getElementById('penalty-answers').appendChild(button);
+            });
+        }
+
+        function selectPenaltyAnswer(button, isCorrect) {
+            const buttons = document.querySelectorAll('#penalty-answers .answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('selected');
+            });
+            
+            button.classList.add('selected');
+            
+            if (isCorrect) {
+                correctAnswers++;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < 5) {
+                setTimeout(() => {
+                    loadPenaltyQuestion();
+                    timeLeft = 5;
+                    document.getElementById('penalty-timer').textContent = "5";
+                }, 1000);
+            } else {
+                setTimeout(() => {
+                    endPenaltyShootout();
+                }, 1000);
+            }
+        }
+
+        function startPenaltyTimer() {
+            clearInterval(timer);
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('penalty-timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    // Temps écoulé - réponse incorrecte
+                    currentQuestion++;
+                    if (currentQuestion < 5) {
+                        setTimeout(() => {
+                            loadPenaltyQuestion();
+                            timeLeft = 5;
+                            document.getElementById('penalty-timer').textContent = "5";
+                        }, 1000);
+                    } else {
+                        setTimeout(() => {
+                            endPenaltyShootout();
+                        }, 1000);
+                    }
+                }
+            }, 1000);
+        }
+
+        function endPenaltyShootout() {
+            clearInterval(timer);
+            
+            if (correctAnswers >= 3) {
+                // Victoire aux penalties
+                showMatchResults("Victoire (aux penalties)", 8);
+            } else {
+                // Défaite aux penalties
+                showMatchResults("Défaite (aux penalties)", 8);
+            }
+        }
+
+        function showMatchResults(result, totalQuestions) {
+            document.getElementById('match-result').textContent = 
+                `${result}: ${correctAnswers}/${totalQuestions} réponses correctes`;
+            
+            document.getElementById('total-questions').textContent = totalQuestions;
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('time-used').textContent = "90:00";
+            
+            let points = 0;
+            if (result.includes("Victoire")) points = 3;
+            else if (result.includes("Match nul")) points = 1;
+            document.getElementById('points-earned').textContent = points;
+            
+            // Mettre à jour les stats de l'équipe du joueur
+            if (tournamentData.playerTeam) {
+                if (result.includes("Victoire")) {
+                    tournamentData.playerTeam.wins++;
+                    tournamentData.playerTeam.points += 3;
+                } else if (result.includes("Match nul")) {
+                    tournamentData.playerTeam.draws++;
+                    tournamentData.playerTeam.points += 1;
+                } else {
+                    tournamentData.playerTeam.losses++;
+                }
+                
+                tournamentData.playerTeam.goalsFor += correctAnswers;
+                tournamentData.playerTeam.goalsAgainst += (totalQuestions - correctAnswers);
+            }
+            
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('extra-time-container').classList.add('hidden');
+            document.getElementById('penalty-container').classList.add('hidden');
+            
+            if (currentLevel === 8 && result.includes("Victoire")) {
+                setTimeout(showTrophy, 2000);
+            }
+        }
+
+        function nextMatch() {
+            if (currentLevel <= 3) {
+                // Phase de poules
+                currentMatch++;
+                
+                if (currentMatch > 3) {
+                    // Fin de la phase de poules - vérifier la qualification
+                    const playerGroup = tournamentData.groups[0];
+                    const playerPosition = playerGroup.teams.findIndex(team => team.isPlayer) + 1;
+                    
+                    if (playerPosition <= 2) {
+                        // Qualification pour les seizièmes de finale
+                        currentLevel = 4;
+                        currentMatch = 1;
+                        alert("Félicitations! Vous êtes qualifié pour les seizièmes de finale!");
+                    } else {
+                        alert("Vous êtes éliminé de la phase de poules!");
+                        resetGame();
+                        return;
+                    }
+                }
+            } else {
+                // Phase à élimination directe
+                const resultText = document.getElementById('match-result').textContent;
+                
+                if (resultText.includes("Victoire")) {
+                    // Victoire - passage au tour suivant
+                    currentLevel++;
+                    
+                    if (currentLevel > 8) {
+                        showTrophy();
+                        return;
+                    }
+                } else {
+                    // Défaite - élimination
+                    if (currentLevel === 8) {
+                        alert("Félicitations pour votre deuxième place!");
+                    } else {
+                        alert("Vous êtes éliminé du tournoi!");
+                    }
+                    resetGame();
+                    return;
+                }
+            }
+            
+            startMatch();
+        }
+
+        function showBracket() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('tournament-bracket').classList.remove('hidden');
+            displayBracket();
+        }
+
+        function displayBracket() {
+            const bracketDisplay = document.getElementById('bracket-display');
+            bracketDisplay.innerHTML = '';
+            
+            // Seizièmes de finale
+            const seizièmesRound = document.createElement('div');
+            seizièmesRound.className = 'bracket-round';
+            seizièmesRound.innerHTML = '<h3>Seizièmes de finale</h3>';
+            
+            tournamentData.bracket.seizièmes.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = `bracket-match ${match.team1 === selectedCountry.name || match.team2 === selectedCountry.name ? 'player' : ''}`;
+                
+                let scoreText = `${match.score1}-${match.score2}`;
+                if (match.pen1 !== undefined) {
+                    scoreText += ` (${match.pen1}-${match.pen2})`;
+                }
+                
+                matchElement.innerHTML = `
+                    <div>${match.team1}</div>
+                    <div>${scoreText}</div>
+                    <div>${match.team2}</div>
+                `;
+                seizièmesRound.appendChild(matchElement);
+            });
+            
+            bracketDisplay.appendChild(seizièmesRound);
+            
+            // Huitièmes de finale
+            const huitiemesRound = document.createElement('div');
+            huitiemesRound.className = 'bracket-round';
+            huitiemesRound.innerHTML = '<h3>Huitièmes de finale</h3>';
+            
+            tournamentData.bracket.huitiemes.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = `bracket-match ${match.team1 === selectedCountry.name || match.team2 === selectedCountry.name ? 'player' : ''}`;
+                
+                let scoreText = `${match.score1}-${match.score2}`;
+                if (match.pen1 !== undefined) {
+                    scoreText += ` (${match.pen1}-${match.pen2})`;
+                }
+                
+                matchElement.innerHTML = `
+                    <div>${match.team1}</div>
+                    <div>${scoreText}</div>
+                    <div>${match.team2}</div>
+                `;
+                huitiemesRound.appendChild(matchElement);
+            });
+            
+            bracketDisplay.appendChild(huitiemesRound);
+            
+            // Quarts de finale
+            const quartsRound = document.createElement('div');
+            quartsRound.className = 'bracket-round';
+            quartsRound.innerHTML = '<h3>Quarts de finale</h3>';
+            
+            tournamentData.bracket.quarts.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = `bracket-match ${match.team1 === selectedCountry.name || match.team2 === selectedCountry.name ? 'player' : ''}`;
+                matchElement.innerHTML = `
+                    <div>${match.team1}</div>
+                    <div>${match.score1}-${match.score2}</div>
+                    <div>${match.team2}</div>
+                `;
+                quartsRound.appendChild(matchElement);
+            });
+            
+            bracketDisplay.appendChild(quartsRound);
+            
+            // Demi-finales
+            const demiesRound = document.createElement('div');
+            demiesRound.className = 'bracket-round';
+            demiesRound.innerHTML = '<h3>Demi-finales</h3>';
+            
+            tournamentData.bracket.demies.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = `bracket-match ${match.team1 === selectedCountry.name || match.team2 === selectedCountry.name ? 'player' : ''}`;
+                matchElement.innerHTML = `
+                    <div>${match.team1}</div>
+                    <div>${match.score1}-${match.score2}</div>
+                    <div>${match.team2}</div>
+                `;
+                demiesRound.appendChild(matchElement);
+            });
+            
+            bracketDisplay.appendChild(demiesRound);
+            
+            // Finale
+            const finaleRound = document.createElement('div');
+            finaleRound.className = 'bracket-round';
+            finaleRound.innerHTML = '<h3>Finale</h3>';
+            
+            tournamentData.bracket.finale.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = `bracket-match ${match.team1 === selectedCountry.name || match.team2 === selectedCountry.name ? 'player' : ''}`;
+                
+                let scoreText = `${match.score1}-${match.score2}`;
+                if (match.pen1 !== undefined) {
+                    scoreText += ` (${match.pen1}-${match.pen2})`;
+                }
+                
+                matchElement.innerHTML = `
+                    <div>${match.team1}</div>
+                    <div>${scoreText}</div>
+                    <div>${match.team2}</div>
+                `;
+                finaleRound.appendChild(matchElement);
+            });
+            
+            bracketDisplay.appendChild(finaleRound);
+        }
+
+        function hideBracket() {
+            document.getElementById('tournament-bracket').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+        }
+
+        function showTrophy() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('trophy-container').classList.remove('hidden');
+            createFireworks();
+        }
+
+        function createFireworks() {
+            const container = document.querySelector('.stadium-bg');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = `${Math.random() * 100}%`;
+                    firework.style.top = `${Math.random() * 100}%`;
+                    firework.style.backgroundColor = getRandomColor();
+                    firework.style.setProperty('--x', `${(Math.random() - 0.5) * 200}px`);
+                    firework.style.setProperty('--y', `${(Math.random() - 0.5) * 200}px`);
+                    
+                    container.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 1000);
+                }, i * 100);
+            }
+        }
+
+        function getRandomColor() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            currentMatch = 1;
+            usedQuestions.clear();
+            usedExtraTimeQuestions.clear();
+            usedPenaltyQuestions.clear();
+            tournamentData = {
+                groups: [],
+                bracket: {
+                    seizièmes: [],
+                    huitiemes: [],
+                    quarts: [],
+                    demies: [],
+                    finale: []
+                },
+                playerTeam: null,
+                playerStats: {
+                    wins: 0,
+                    draws: 0,
+                    losses: 0,
+                    points: 0,
+                    goalsFor: 0,
+                    goalsAgainst: 0
+                },
+                currentStage: 'group'
+            };
+            
+            document.getElementById('trophy-container').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('tournament-bracket').classList.add('hidden');
+            document.getElementById('country-selection').classList.remove('hidden');
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>
